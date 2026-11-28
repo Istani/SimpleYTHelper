@@ -13,6 +13,12 @@ class LiveChatEvent extends Model {
     return "id";
   }
 
+  // Objection must know that this MySQL JSON column accepts an object.
+  // Otherwise Knex interprets object keys as SQL column names.
+  static get jsonAttributes() {
+    return ["details"];
+  }
+
   $beforeInsert() {
     this.$beforeUpdate();
     this.created_at = moment().format("YYYY-MM-DD HH:mm:ss");
