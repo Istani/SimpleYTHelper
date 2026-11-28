@@ -162,6 +162,7 @@ var io = require("socket.io")(server, {
     origin: "*"
   }
 });
+require("./kwmedia_socket.js").attachKwmMediaSocket(server);
 
 io.on("connection", function(socket) {
   //console.log("Connection");
