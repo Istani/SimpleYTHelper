@@ -132,6 +132,22 @@ PONG :tmi.simpleyth
 - Speichere den Key möglichst nur für die laufende Konfiguration. Beim Teilen einer OBS-Collection oder eines Tool-Setups darf der Key nicht mit exportiert werden.
 - Reconnects dürfen denselben Key verwenden. Mehrere parallele kw.media-Tools eines Streamers sind erlaubt.
 
+## Lokaler Testclient auf defender833
+
+Nach dem Deployment kann der kleine Client `website/scripts/kwmedia-irc-test-client.js` direkt auf dem Server laufen. Er schreibt den API-Key nicht in eine Datei, nicht in die Shell-History und nicht in seine Ausgabe. Der API-Key muss in der SimpleYTH-Dashboard-Seite `/Api` erzeugt und beim Erstellen sicher gespeichert werden; bestehende Key-Werte sind absichtlich nicht aus der Datenbank wiederherstellbar.
+
+```bash
+ssh defender833
+cd /root/SimpleYTHelper
+read -rsp "SimpleYTH API-Key: " SYTH_KWM_TEST_API_KEY; echo
+export SYTH_KWM_TEST_API_KEY
+export SYTH_KWM_WS_URL="wss://<von-simpleyth-erhaltene-adresse>"
+export SYTH_KWM_CHANNEL="<dein-gespeicherter-kanalname-oder-channel-id>"
+node website/scripts/kwmedia-irc-test-client.js
+```
+
+Der Client erwartet innerhalb von zwei Minuten `ROOMSTATE`, beantwortet `PING` mit `PONG` und gibt danach neue IRC-Chatzeilen aus. Beenden mit `Ctrl+C`.
+
 ## Debug-Checkliste
 
 1. Ist die WebSocket-URL `wss://` und exakt die von SimpleYTH bereitgestellte Adresse?
