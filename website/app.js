@@ -662,7 +662,11 @@ app.post("/Commands/Endpoints", requireSessionUser, requireCsrf, async function(
       endpoint_id: endpointId,
       owner_id: user.id,
       prefix: prefix,
-      commands_enabled: req.body.commands_enabled === "1"
+      // The unchecked fallback and checked checkbox share the same field name.
+      // Express parses the checked case as ["0", "1"], so accept either shape.
+      commands_enabled: Array.isArray(req.body.commands_enabled)
+        ? req.body.commands_enabled.includes("1")
+        : req.body.commands_enabled === "1"
     };
     const existing = await ChatCommandEndpoint.query().findById([
       service,
