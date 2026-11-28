@@ -2,15 +2,13 @@
 
 const WebSocket = require("ws");
 
-const url = process.env.SYTH_KWM_WS_URL;
+const url = process.env.SYTH_KWM_WS_URL || "wss://syth.games-on-sale.de/kwmedia";
 const apiKey = process.env.SYTH_KWM_TEST_API_KEY;
-const channel = process.env.SYTH_KWM_CHANNEL;
+const channel = process.env.SYTH_KWM_CHANNEL || "Defender833";
 const timeoutMs = Number(process.env.SYTH_KWM_TEST_TIMEOUT_MS || 120000);
 
-if (!url || !apiKey || !channel) {
-  console.error(
-    "Required: SYTH_KWM_WS_URL, SYTH_KWM_TEST_API_KEY and SYTH_KWM_CHANNEL"
-  );
+if (!apiKey) {
+  console.error("Required: SYTH_KWM_TEST_API_KEY");
   process.exit(2);
 }
 

@@ -141,9 +141,11 @@ ssh defender833
 cd /root/SimpleYTHelper
 read -rsp "SimpleYTH API-Key: " SYTH_KWM_TEST_API_KEY; echo
 export SYTH_KWM_TEST_API_KEY
-export SYTH_KWM_WS_URL="wss://<von-simpleyth-erhaltene-adresse>"
-export SYTH_KWM_CHANNEL="<dein-gespeicherter-kanalname-oder-channel-id>"
+# Standard: wss://syth.games-on-sale.de/kwmedia und Kanal Defender833
 node website/scripts/kwmedia-irc-test-client.js
+
+# Optional einen anderen eigenen Kanal oder Test-Endpunkt wählen:
+# SYTH_KWM_CHANNEL="<kanalname-oder-channel-id>" SYTH_KWM_WS_URL="wss://<adresse>/kwmedia" node website/scripts/kwmedia-irc-test-client.js
 ```
 
 Der Client erwartet innerhalb von zwei Minuten `ROOMSTATE`, beantwortet `PING` mit `PONG` und gibt danach neue IRC-Chatzeilen aus. Beenden mit `Ctrl+C`.
