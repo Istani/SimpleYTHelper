@@ -11,11 +11,16 @@ const PING_INTERVAL_MS = 60000;
 const MAX_LINE_LENGTH = 8192;
 
 function keyHash(value) {
-  return crypto.createHash("sha256").update(value).digest("hex");
+  return crypto
+    .createHash("sha256")
+    .update(value)
+    .digest("hex");
 }
 
 async function ownedChannels(userId) {
-  const tokenRows = await Token.query().where("user_id", userId).select("service_user");
+  const tokenRows = await Token.query()
+    .where("user_id", userId)
+    .select("service_user");
   const ids = tokenRows.map(row => row.service_user).filter(Boolean);
   if (!ids.length) return [];
   return Channel.query()
@@ -25,7 +30,9 @@ async function ownedChannels(userId) {
 
 async function authenticate(presentedKey) {
   if (!presentedKey) return null;
-  const apiKey = await ApiKey.query().findOne({ key_hash: keyHash(presentedKey) });
+  const apiKey = await ApiKey.query().findOne({
+    key_hash: keyHash(presentedKey)
+  });
   if (!apiKey || apiKey.revoked_at) return null;
   const owner = await Login.query().findById(apiKey.owner_id);
   if (!owner) return null;
@@ -51,7 +58,9 @@ function ircLogin(event) {
     .toLowerCase()
     .replace(/[^a-z0-9_]/g, "");
   if (handle) return handle;
-  const stable = String(event.author_id || "viewer").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  const stable = String(event.author_id || "viewer")
+    .replace(/[^a-z0-9]/gi, "")
+    .toLowerCase();
   return (stable || "viewer").slice(0, 24);
 }
 
@@ -66,7 +75,9 @@ function channelForJoin(channels, requested) {
   if (channels.length === 1) return channels[0];
   const wanted = normalized(requested);
   return channels.find(channel =>
-    [channel.channel_id, channel.channel_title].some(value => normalized(value) === wanted)
+    [channel.channel_id, channel.channel_title].some(
+      value => normalized(value) === wanted
+    )
   );
 }
 
@@ -107,11 +118,24 @@ function messageLine(event, channelName) {
 }
 
 function isForwardableMessage(event) {
-  return ["textMessageEvent", "superChatEvent", "memberMilestoneChatEvent"].includes(event.type);
+  // REST returns camelCase while the gRPC stream uses uppercase enum names.
+  // Normalize both representations before selecting IRC-visible chat events.
+  return [
+    "textmessageevent",
+    "superchatevent",
+    "membermilestonechatevent"
+  ].includes(
+    String(event.type || "")
+      .replace(/_/g, "")
+      .toLowerCase()
+  );
 }
 
 async function latestCursor(channelId) {
-  const row = await LiveChatEvent.query().where("channel_id", channelId).max("id as id").first();
+  const row = await LiveChatEvent.query()
+    .where("channel_id", channelId)
+    .max("id as id")
+    .first();
   return row && row.id ? Number(row.id) : 0;
 }
 
@@ -140,7 +164,15 @@ function attachKwmMediaSocket(server, options) {
           .limit(200);
         for (const event of events) {
           state.cursor = Number(event.id);
-          if (isForwardableMessage(event)) send(ws, messageLine(event, normalized(state.channel.channel_title) || state.channel.channel_id));
+          if (isForwardableMessage(event))
+            send(
+              ws,
+              messageLine(
+                event,
+                normalized(state.channel.channel_title) ||
+                  state.channel.channel_id
+              )
+            );
         }
       } catch (error) {
         notice(ws, "Chat unavailable: internal error");
@@ -148,13 +180,19 @@ function attachKwmMediaSocket(server, options) {
     };
 
     const handleLine = async function(line) {
-      if (!line || line.length > MAX_LINE_LENGTH) return ws.close(1009, "line too long");
+      if (!line || line.length > MAX_LINE_LENGTH)
+        return ws.close(1009, "line too long");
       const pass = /^PASS\s+(.+)$/i.exec(line);
       if (pass) {
         state.auth = authenticate(pass[1].trim());
         return;
       }
-      if (/^NICK\s+/i.test(line) || /^CAP REQ\s+/i.test(line) || /^PONG\s+/i.test(line)) return;
+      if (
+        /^NICK\s+/i.test(line) ||
+        /^CAP REQ\s+/i.test(line) ||
+        /^PONG\s+/i.test(line)
+      )
+        return;
       const join = /^JOIN\s+#?([^\s]+)$/i.exec(line);
       if (!join) return;
       const auth = state.auth && (await state.auth);
@@ -163,20 +201,26 @@ function attachKwmMediaSocket(server, options) {
       if (!channel) return notice(ws, "Chat unavailable: invalid channel");
       state.channel = channel;
       state.cursor = await latestCursor(channel.channel_id);
-      send(ws, ":tmi.simpleyth ROOMSTATE #" + (normalized(channel.channel_title) || channel.channel_id));
+      send(
+        ws,
+        ":tmi.simpleyth ROOMSTATE #" +
+          (normalized(channel.channel_title) || channel.channel_id)
+      );
     };
 
     ws.on("message", function(data) {
       state.buffer += data.toString("utf8");
       const lines = state.buffer.split(/\r?\n/);
       state.buffer = lines.pop();
-      lines.reduce(function(chain, line) {
-        return chain.then(function() {
-          return handleLine(line);
+      lines
+        .reduce(function(chain, line) {
+          return chain.then(function() {
+            return handleLine(line);
+          });
+        }, Promise.resolve())
+        .catch(function() {
+          notice(ws, "Chat unavailable: internal error");
         });
-      }, Promise.resolve()).catch(function() {
-        notice(ws, "Chat unavailable: internal error");
-      });
     });
 
     const polling = setInterval(poll, POLL_INTERVAL_MS);
