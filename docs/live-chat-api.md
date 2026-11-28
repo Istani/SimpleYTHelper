@@ -2,6 +2,8 @@
 
 Diese Schnittstelle versorgt die browserbasierten Stream-Tools von kw.media mit Livechat-Ereignissen aus SimpleYTH. Sie ist absichtlich eine Read-API über den bereits vorhandenen SimpleYTH-Ingest: Weder ein Browser-Abruf noch ein API-Polling löst unmittelbar einen YouTube- oder Twitch-Abruf aus.
 
+kw.media kann für eigene Stream-Tools ergänzende, separat bereitgestellte Integrationen nutzen; deren Protokolle gehören nicht zu diesem öffentlichen REST-Vertrag. Wo eine solche Integration authentifiziert wird, verwendet sie weiterhin die bestehende, accountgebundene SimpleYTH-API-Key-Identität.
+
 ## Entscheidungen für die erste Version
 
 - **Plattformübergreifend:** YouTube und Twitch werden gemeinsam geliefert. Jedes Event trägt `service`, `channelId` und `roomId`.
