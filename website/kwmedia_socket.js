@@ -163,7 +163,7 @@ function attachKwmMediaSocket(server, options) {
     });
   });
 
-  wss.on("connection", function(ws) {
+  wss.on("connection", function(ws, req) {
     const connectedAt = new Date();
     const connectionId = crypto.randomBytes(24).toString("hex");
     const state = {
