@@ -26,6 +26,7 @@ const Playlist = require("./models/playlists.js");
 const PlaylistItem = require("./models/playlists_items.js");
 const ApiKey = require("./models/syth_api_key.js");
 const ApiUsage = require("./models/syth_api_usage.js");
+const KwmediaSocketLog = require("../models/syth_kwmedia_socket_log.js");
 const ChannelAnalyticsHistory = require("./models/channel_analytics_history.js");
 const VideoAnalyticsHistory = require("./models/video_analytics_history.js");
 const {
@@ -543,6 +544,45 @@ app.get("/Admin/Api", requireSessionUser, async function(req, res, next) {
         .limit(20)
     };
     res.render("admin_api", { data: temp_data });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/Admin/Api/Kwmedia-Sockets", requireSessionUser, async function(
+  req,
+  res,
+  next
+) {
+  try {
+    var user = sessionUser(req);
+    if (!isApiAdmin(user))
+      return res
+        .status(403)
+        .send(i18n.__("API administrator privileges required."));
+    var socketLogs = await KwmediaSocketLog.query()
+      .join("syth_login", "syth_kwmedia_socket_log.owner_id", "syth_login.id")
+      .join(
+        "syth_api_key",
+        "syth_kwmedia_socket_log.api_key_id",
+        "syth_api_key.id"
+      )
+      .select(
+        "syth_kwmedia_socket_log.id",
+        "syth_kwmedia_socket_log.remote_address",
+        "syth_kwmedia_socket_log.channel_id",
+        "syth_kwmedia_socket_log.channel_title",
+        "syth_kwmedia_socket_log.connected_at",
+        "syth_kwmedia_socket_log.joined_at",
+        "syth_kwmedia_socket_log.disconnected_at",
+        "syth_login.user",
+        "syth_api_key.key_prefix"
+      )
+      .orderBy("syth_kwmedia_socket_log.joined_at", "desc")
+      .limit(200);
+    res.render("admin_kwmedia_sockets", {
+      data: { login: user, socket_logs: socketLogs }
+    });
   } catch (error) {
     next(error);
   }

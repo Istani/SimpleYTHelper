@@ -5,6 +5,7 @@ const Login = require("../models/syth_login.js");
 const Token = require("../models/syth_token.js");
 const Channel = require("../models/channel.js");
 const LiveChatEvent = require("../models/live_chat_event.js");
+const KwmediaSocketLog = require("../models/syth_kwmedia_socket_log.js");
 
 const POLL_INTERVAL_MS = 1000;
 const PING_INTERVAL_MS = 60000;
@@ -36,7 +37,11 @@ async function authenticate(presentedKey) {
   if (!apiKey || apiKey.revoked_at) return null;
   const owner = await Login.query().findById(apiKey.owner_id);
   if (!owner) return null;
-  return { ownerId: owner.id, channels: await ownedChannels(owner.id) };
+  return {
+    apiKeyId: apiKey.id,
+    ownerId: owner.id,
+    channels: await ownedChannels(owner.id)
+  };
 }
 
 function ircTag(value) {
@@ -83,6 +88,13 @@ function channelForJoin(channels, requested) {
 
 function send(ws, line) {
   if (ws.readyState === WebSocket.OPEN) ws.send(line + "\r\n");
+}
+
+function remoteAddress(req) {
+  const forwarded = String(req.headers["x-forwarded-for"] || "")
+    .split(",")[0]
+    .trim();
+  return forwarded || req.socket.remoteAddress || "unknown";
 }
 
 function notice(ws, text) {
@@ -152,7 +164,16 @@ function attachKwmMediaSocket(server, options) {
   });
 
   wss.on("connection", function(ws) {
-    const state = { auth: null, channel: null, cursor: 0, buffer: "" };
+    const connectedAt = new Date();
+    const connectionId = crypto.randomBytes(24).toString("hex");
+    const state = {
+      auth: null,
+      channel: null,
+      cursor: 0,
+      buffer: "",
+      logIds: [],
+      remoteAddress: remoteAddress(req)
+    };
 
     const poll = async function() {
       if (!state.channel || ws.readyState !== WebSocket.OPEN) return;
@@ -201,6 +222,17 @@ function attachKwmMediaSocket(server, options) {
       if (!channel) return notice(ws, "Chat unavailable: invalid channel");
       state.channel = channel;
       state.cursor = await latestCursor(channel.channel_id);
+      const log = await KwmediaSocketLog.query().insert({
+        connection_id: connectionId,
+        api_key_id: auth.apiKeyId,
+        owner_id: auth.ownerId,
+        remote_address: state.remoteAddress,
+        channel_id: channel.channel_id,
+        channel_title: channel.channel_title || null,
+        connected_at: connectedAt,
+        joined_at: new Date()
+      });
+      state.logIds.push(log.id);
       send(
         ws,
         ":tmi.simpleyth ROOMSTATE #" +
@@ -230,6 +262,15 @@ function attachKwmMediaSocket(server, options) {
     ws.on("close", function() {
       clearInterval(polling);
       clearInterval(keepalive);
+      if (state.logIds.length) {
+        KwmediaSocketLog.query()
+          .whereIn("id", state.logIds)
+          .whereNull("disconnected_at")
+          .patch({ disconnected_at: new Date() })
+          .catch(function(error) {
+            console.error("kw.media socket audit close failed:", error.message);
+          });
+      }
     });
   });
 
