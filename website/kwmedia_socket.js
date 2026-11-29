@@ -159,7 +159,7 @@ function attachKwmMediaSocket(server, options) {
     const requestPath = new URL(req.url, "http://localhost").pathname;
     if (requestPath !== path) return;
     wss.handleUpgrade(req, socket, head, function(ws) {
-      wss.emit("connection", ws);
+      wss.emit("connection", ws, req);
     });
   });
 
