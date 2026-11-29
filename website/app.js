@@ -723,6 +723,79 @@ app.post("/Commands/Endpoints", requireSessionUser, requireCsrf, async function(
   }
 });
 
+app.post("/Commands/Endpoints/SaveAll", requireSessionUser, requireCsrf, async function(
+  req,
+  res,
+  next
+) {
+  try {
+    const user = sessionUser(req);
+    const submitted = Object.values(req.body.endpoints || {});
+    if (!submitted.length)
+      return res.status(400).send("Keine Command-Einstellungen übermittelt.");
+
+    const channels = await User_Channel.query()
+      .where("user_id", user.id)
+      .whereIn("service", ["twitch", "youtube"]);
+    const guilds = await SythDiscordGuild.query().where("owner_id", user.id);
+    const allowed = new Set(
+      channels
+        .map(channel => channel.service + ":" + channel.channel_id)
+        .concat(guilds.map(guild => "discord:" + guild.guild_id))
+    );
+    const rows = [];
+    const seen = new Set();
+    for (const endpoint of submitted) {
+      const service = String(endpoint.service || "");
+      const endpointId = String(endpoint.endpoint_id || "");
+      const prefix = String(endpoint.prefix || "").trim();
+      const key = service + ":" + endpointId;
+      if (
+        !["twitch", "youtube", "discord"].includes(service) ||
+        !endpointId ||
+        !prefix ||
+        prefix.length > 10 ||
+        /[\u0000-\u001f\s]/.test(prefix)
+      )
+        return res.status(400).send("Ungültige Command-Einstellung.");
+      if (!allowed.has(key))
+        return res
+          .status(403)
+          .send("Dieser Zugangspunkt gehört nicht zu deinem Konto.");
+      if (seen.has(key))
+        return res.status(400).send("Zugangspunkt wurde mehrfach übermittelt.");
+      seen.add(key);
+      const enabled = endpoint.commands_enabled;
+      rows.push({
+        service: service,
+        endpoint_id: endpointId,
+        owner_id: user.id,
+        prefix: prefix,
+        commands_enabled: Array.isArray(enabled)
+          ? enabled.includes("1")
+          : enabled === "1"
+      });
+    }
+
+    await ChatCommandEndpoint.transaction(async trx => {
+      for (const row of rows) {
+        const existing = await ChatCommandEndpoint.query(trx).findById([
+          row.service,
+          row.endpoint_id
+        ]);
+        if (existing)
+          await ChatCommandEndpoint.query(trx)
+            .findById([row.service, row.endpoint_id])
+            .patch(row);
+        else await ChatCommandEndpoint.query(trx).insert(row);
+      }
+    });
+    res.redirect("/Commands");
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.post("/Commands/Custom", requireSessionUser, requireCsrf, async function(
   req,
   res,
