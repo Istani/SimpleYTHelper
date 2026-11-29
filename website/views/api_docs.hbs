@@ -7,7 +7,7 @@ Authorization: Bearer YOUR_API_KEY</code></pre><p>{{i18n "Ein Key darf nur auf D
   "meta": { "requestedUserId": 123 }
 }</code></pre></section></section>
   <section class="card"><h2>{{i18n "Fehlercodes"}}</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>Status</th><th>{{i18n "Fehlercode"}}</th><th>{{i18n "Bedeutung"}}</th></tr></thead><tbody><tr><td>400</td><td><code>invalid_user_id</code> / <code>invalid_cursor</code></td><td>{{i18n "Ein Parameter hat kein gültiges Format."}}</td></tr><tr><td>401</td><td><code>missing_api_key</code></td><td>{{i18n "Kein Key wurde mitgesendet."}}</td></tr><tr><td>401</td><td><code>invalid_api_key</code></td><td>{{i18n "Der Key ist ungültig oder widerrufen."}}</td></tr><tr><td>403</td><td><code>forbidden_user_scope</code> / <code>forbidden_channel_scope</code></td><td>{{i18n "Der Key darf diese Daten nicht abfragen."}}</td></tr><tr><td>404</td><td><code>user_not_found</code></td><td>{{i18n "Die angefragte User-ID existiert nicht."}}</td></tr></tbody></table></div></section>
-  <section class="api-operations"><div class="api-operations__heading"><div><p class="eyebrow">REST</p><h2>{{i18n "Endpoints"}}</h2></div><p>Jeder Endpunkt enthält seine Beispielantwort direkt im aufklappbaren Bereich.</p></div>
+  <section class="card api-endpoints-card"><div class="api-operations"><div class="api-operations__heading"><div><p class="eyebrow">REST</p><h2>{{i18n "Endpoints"}}</h2></div><p>Jeder Endpunkt enthält seine Beispielantwort direkt im aufklappbaren Bereich.</p></div>
 <details class="api-operation"><summary><span class="http-method">GET</span><code>/me</code><span class="api-operation__description">Accountdaten ohne Passwortinformationen</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
   "data": { "id": 123, "user": "beispiel", "created_at": "2026-01-15 12:00:00", "updated_at": "2026-11-28 18:42:00" },
   "meta": { "requestedUserId": 123 }
@@ -39,5 +39,5 @@ Authorization: Bearer YOUR_API_KEY</code></pre><p>{{i18n "Ein Key darf nur auf D
   "data": [{ "id": "event-1", "type": "textMessage", "publishedAt": "2026-11-28T18:02:10.000Z", "service": "youtube", "channelId": "UCexample", "roomId": "chat-1", "author": { "id": "author-1", "handle": "@beispiel", "displayName": "Beispiel", "isOwner": false, "isModerator": false, "isMember": true }, "text": "Hallo Chat!", "details": null }],
   "meta": { "requestedUserId": 123, "nextCursor": "c_42", "pollAfterMs": 1500, "hasMore": false }
 }</code></pre></div></details>
-  </section>
+  </div></section>
 </main>
