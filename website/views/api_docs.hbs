@@ -29,9 +29,6 @@ Authorization: Bearer YOUR_API_KEY</code></pre><p>{{i18n "Ein Key darf nur auf D
 }</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/analytics/videos</code><span class="api-operation__description">Neueste Video-Snapshots</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
   "data": [{ "service": "youtube", "channel_id": "UCexample", "video_id": "abc123", "period_start": "2026-11-01", "period_end": "2026-11-28", "views": 310, "likes": 24, "averageViewPercentage": 58.4, "timestamp": "2026-11-28 12:00:00" }],
   "meta": { "requestedUserId": 123 }
-}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/rpg/characters</code><span class="api-operation__description">Charaktere inklusive Inventar</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
-  "data": [{ "id": "char-1", "owner": "123", "hp": 40, "hp_max": 50, "atk": 12, "threat": 3, "inventory": [{ "id": 1, "owner": "123", "char_id": "char-1", "item_name": "potion" }] }],
-  "meta": { "requestedUserId": 123 }
 }</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/live/status</code><span class="api-operation__description">Live- und Chatstatus eigener Kanäle</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
   "data": [{ "service": "youtube", "channelId": "UCexample", "channelTitle": "Beispielkanal", "live": true, "chatOpen": true, "broadcast": { "id": "stream-1", "title": "Beispielstream", "roomId": "chat-1", "startedAt": "2026-11-28T18:00:00Z" } }],
   "meta": { "requestedUserId": 123 }
