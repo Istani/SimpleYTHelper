@@ -1,42 +1,43 @@
 <main class="api-docs-page">
   <section class="page-heading"><p class="eyebrow">{{i18n "Developer"}}</p><h1>SimpleYTH Account API</h1><p>{{i18n "Greife aus eigenen Tools auf Content-, Community- und Analytics-Daten deines Accounts zu."}} Für Live-Produktionen bietet <strong>kw.media</strong> außerdem eigene Streaming-Tools an.</p></section>
-  <section class="card api-docs-intro"><h2>{{i18n "Schnellstart"}}</h2><ol class="steps"><li>{{i18n "Erstelle unter"}} <a href="/Api">{{i18n "API-Keys"}}</a> {{i18n "einen Key mit einer eindeutigen Bezeichnung."}}</li><li>{{i18n "Übermittle den Key ausschließlich im Request-Header."}}</li><li>{{i18n "Rufe einen Endpoint unter"}} <code>/api/v1</code> {{i18n "auf."}}</li></ol><pre><code>curl -H "X-SYTH-API-Key: YOUR_API_KEY"   "https://DEINE-DOMAIN/api/v1/channels"</code></pre></section>
-  <section class="card table-wrap"><h2>{{i18n "Endpoints"}}</h2><table class="data-table"><thead><tr><th>{{i18n "Methode"}}</th><th>{{i18n "Pfad"}}</th><th>{{i18n "Beschreibung"}}</th></tr></thead><tbody><tr><td><span class="http-method">GET</span></td><td><code>/me</code></td><td>{{i18n "Accountdaten ohne Passwortinformationen"}}</td></tr><tr><td><span class="http-method">GET</span></td><td><code>/channels</code></td><td>{{i18n "Verbundene Channels"}}</td></tr><tr><td><span class="http-method">GET</span></td><td><code>/members</code></td><td>{{i18n "Community-Mitglieder"}}</td></tr><tr><td><span class="http-method">GET</span></td><td><code>/videos</code></td><td>{{i18n "Videos, neueste zuerst"}}</td></tr><tr><td><span class="http-method">GET</span></td><td><code>/playlists</code></td><td>{{i18n "Gespeicherte Playlists"}}</td></tr><tr><td><span class="http-method">GET</span></td><td><code>/analytics/channels</code></td><td>{{i18n "Neueste Kanal-Snapshots"}}</td></tr><tr><td><span class="http-method">GET</span></td><td><code>/analytics/videos</code></td><td>{{i18n "Neueste Video-Snapshots"}}</td></tr><tr><td><span class="http-method">GET</span></td><td><code>/rpg/characters</code></td><td>{{i18n "Charaktere inklusive Inventar"}}</td></tr><tr><td><span class="http-method">GET</span></td><td><code>/live/status</code></td><td>Eigene Kanäle und den bekannten Live-/Chatstatus abrufen.</td></tr><tr><td><span class="http-method">GET</span></td><td><code>/live/chat?after=&lt;cursor&gt;&amp;channelId=&lt;optional&gt;</code></td><td>Neue Chatereignisse nach einem Cursor abrufen; ohne <code>after</code> startet der Client ab jetzt.</td></tr></tbody></table></section>
-  <section class="card"><h2>Beispielantworten</h2><p>Alle Endpunkte liegen unter <code>/api/v1</code> und liefern <code>data</code> sowie <code>meta</code>. Die folgenden Werte sind Beispiele; die tatsächlichen Felder hängen von deinen verbundenen Diensten und Daten ab.</p><details><summary><code>GET /me</code></summary><pre><code>{
-  "data": { "id": 123, "user": "beispiel", "created_at": "2026-01-15 12:00:00", "updated_at": "2026-11-28 18:42:00" },
-  "meta": { "requestedUserId": 123 }
-}</code></pre></details><details><summary><code>GET /channels</code></summary><pre><code>{
-  "data": [{ "service": "youtube", "channel_id": "UCexample", "channel_title": "Beispielkanal", "views": 4200, "subscriber": 120 }],
-  "meta": { "requestedUserId": 123 }
-}</code></pre></details><details><summary><code>GET /members</code></summary><pre><code>{
-  "data": [{ "service": "youtube", "owner": "UCexample", "member_id": "Mitglied-42", "level": "Gold", "points": 12, "current": 3, "since": "2026-02-01" }],
-  "meta": { "requestedUserId": 123 }
-}</code></pre></details><details><summary><code>GET /videos</code></summary><pre><code>{
-  "data": [{ "service": "youtube", "owner": "UCexample", "v_id": "abc123", "title": "Mein Beispielvideo", "publishedAt": "2026-11-20T10:00:00Z" }],
-  "meta": { "requestedUserId": 123 }
-}</code></pre></details><details><summary><code>GET /playlists</code></summary><pre><code>{
-  "data": [{ "service": "youtube", "owner": "UCexample", "pl_id": "PLexample", "pl_title": "Beispiel-Playlist" }],
-  "meta": { "requestedUserId": 123 }
-}</code></pre></details><details><summary><code>GET /analytics/channels</code></summary><pre><code>{
-  "data": [{ "service": "youtube", "channel_id": "UCexample", "period_start": "2026-11-01", "period_end": "2026-11-28", "views": 1250, "likes": 86, "subscribersGained": 14, "estimatedRevenue": 7.5, "timestamp": "2026-11-28 12:00:00" }],
-  "meta": { "requestedUserId": 123 }
-}</code></pre></details><details><summary><code>GET /analytics/videos</code></summary><pre><code>{
-  "data": [{ "service": "youtube", "channel_id": "UCexample", "video_id": "abc123", "period_start": "2026-11-01", "period_end": "2026-11-28", "views": 310, "likes": 24, "averageViewPercentage": 58.4, "timestamp": "2026-11-28 12:00:00" }],
-  "meta": { "requestedUserId": 123 }
-}</code></pre></details><details><summary><code>GET /rpg/characters</code></summary><pre><code>{
-  "data": [{ "id": "char-1", "owner": "123", "hp": 40, "hp_max": 50, "atk": 12, "threat": 3, "inventory": [{ "id": 1, "owner": "123", "char_id": "char-1", "item_name": "potion" }] }],
-  "meta": { "requestedUserId": 123 }
-}</code></pre></details><details><summary><code>GET /live/status</code></summary><pre><code>{
-  "data": [{ "service": "youtube", "channelId": "UCexample", "channelTitle": "Beispielkanal", "live": true, "chatOpen": true, "broadcast": { "id": "stream-1", "title": "Beispielstream", "roomId": "chat-1", "startedAt": "2026-11-28T18:00:00Z" } }],
-  "meta": { "requestedUserId": 123 }
-}</code></pre></details><details><summary><code>GET /live/chat</code></summary><p>Ohne <code>after</code> beginnt die Abfrage bei neuen Ereignissen und liefert einen Cursor. Übermittle anschließend <code>meta.nextCursor</code> als <code>after</code>. <code>channelId</code> ist optional und auf eigene Kanäle begrenzt.</p><pre><code>{
-  "data": [{ "id": "event-1", "type": "textMessage", "publishedAt": "2026-11-28T18:02:10.000Z", "service": "youtube", "channelId": "UCexample", "roomId": "chat-1", "author": { "id": "author-1", "handle": "@beispiel", "displayName": "Beispiel", "isOwner": false, "isModerator": false, "isMember": true }, "text": "Hallo Chat!", "details": null }],
-  "meta": { "requestedUserId": 123, "nextCursor": "c_42", "pollAfterMs": 1500, "hasMore": false }
-}</code></pre></details></section>
-  <section class="api-docs-grid"><section class="card"><h2>{{i18n "Authentifizierung"}}</h2><p>{{i18n "Nutze einen der folgenden Header:"}}</p><pre><code>X-SYTH-API-Key: YOUR_API_KEY
+  <section class="card api-docs-intro"><h2>{{i18n "Schnellstart"}}</h2><ol class="steps"><li>{{i18n "Erstelle unter"}} <a href="/Api">{{i18n "API-Keys"}}</a> {{i18n "einen Key mit einer eindeutigen Bezeichnung."}}</li><li>{{i18n "Übermittle den Key ausschließlich im Request-Header."}}</li><li>{{i18n "Rufe einen Endpoint unter"}} <code>/api/v1</code> {{i18n "auf."}}</li></ol><pre><code>curl -H "X-SYTH-API-Key: ***" "https://DEINE-DOMAIN/api/v1/channels"</code></pre></section>
+  <section class="api-docs-grid"><section class="card"><h2>{{i18n "Authentifizierung"}}</h2><p>{{i18n "Nutze einen der folgenden Header:"}}</p><pre><code>X-SYTH-API-Key: ***
 Authorization: Bearer YOUR_API_KEY</code></pre><p>{{i18n "Ein Key darf nur auf Daten des zugehörigen Accounts zugreifen."}}</p></section><section class="card"><h2>{{i18n "Antwortformat"}}</h2><p>{{i18n "Erfolgreiche Antworten enthalten"}} <code>data</code> {{i18n "und"}} <code>meta</code>.</p><pre><code>{
   "data": [],
   "meta": { "requestedUserId": 123 }
 }</code></pre></section></section>
-  <section class="card"><h2>{{i18n "Admin-Abfragen und Fehler"}}</h2><p>{{i18n "API-Administratoren können mit"}} <code>?userId=123</code> {{i18n "einen anderen Account abfragen. Für normale Keys ist nur die eigene User-ID zulässig."}}</p><table class="data-table"><thead><tr><th>Status</th><th>{{i18n "Fehlercode"}}</th><th>{{i18n "Bedeutung"}}</th></tr></thead><tbody><tr><td>401</td><td><code>missing_api_key</code></td><td>{{i18n "Kein Key wurde mitgesendet."}}</td></tr><tr><td>401</td><td><code>invalid_api_key</code></td><td>{{i18n "Der Key ist ungültig oder widerrufen."}}</td></tr><tr><td>403</td><td><code>forbidden_user_scope</code></td><td>{{i18n "Der Key darf diesen Account nicht abfragen."}}</td></tr><tr><td>404</td><td><code>user_not_found</code></td><td>{{i18n "Die angefragte User-ID existiert nicht."}}</td></tr></tbody></table></section>
+  <section class="card"><h2>{{i18n "Fehlercodes"}}</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>Status</th><th>{{i18n "Fehlercode"}}</th><th>{{i18n "Bedeutung"}}</th></tr></thead><tbody><tr><td>400</td><td><code>invalid_user_id</code> / <code>invalid_cursor</code></td><td>{{i18n "Ein Parameter hat kein gültiges Format."}}</td></tr><tr><td>401</td><td><code>missing_api_key</code></td><td>{{i18n "Kein Key wurde mitgesendet."}}</td></tr><tr><td>401</td><td><code>invalid_api_key</code></td><td>{{i18n "Der Key ist ungültig oder widerrufen."}}</td></tr><tr><td>403</td><td><code>forbidden_user_scope</code> / <code>forbidden_channel_scope</code></td><td>{{i18n "Der Key darf diese Daten nicht abfragen."}}</td></tr><tr><td>404</td><td><code>user_not_found</code></td><td>{{i18n "Die angefragte User-ID existiert nicht."}}</td></tr></tbody></table></div></section>
+  <section class="api-operations"><div class="api-operations__heading"><div><p class="eyebrow">REST</p><h2>{{i18n "Endpoints"}}</h2></div><p>Jeder Endpunkt enthält seine Beispielantwort direkt im aufklappbaren Bereich.</p></div>
+<details class="api-operation"><summary><span class="http-method">GET</span><code>/me</code><span class="api-operation__description">Accountdaten ohne Passwortinformationen</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
+  "data": { "id": 123, "user": "beispiel", "created_at": "2026-01-15 12:00:00", "updated_at": "2026-11-28 18:42:00" },
+  "meta": { "requestedUserId": 123 }
+}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/channels</code><span class="api-operation__description">Verbundene Channels</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
+  "data": [{ "service": "youtube", "channel_id": "UCexample", "channel_title": "Beispielkanal", "views": 4200, "subscriber": 120 }],
+  "meta": { "requestedUserId": 123 }
+}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/members</code><span class="api-operation__description">Community-Mitglieder</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
+  "data": [{ "service": "youtube", "owner": "UCexample", "member_id": "Mitglied-42", "level": "Gold", "points": 12, "current": 3, "since": "2026-02-01" }],
+  "meta": { "requestedUserId": 123 }
+}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/videos</code><span class="api-operation__description">Videos, neueste zuerst</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
+  "data": [{ "service": "youtube", "owner": "UCexample", "v_id": "abc123", "title": "Mein Beispielvideo", "publishedAt": "2026-11-20T10:00:00Z" }],
+  "meta": { "requestedUserId": 123 }
+}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/playlists</code><span class="api-operation__description">Gespeicherte Playlists</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
+  "data": [{ "service": "youtube", "owner": "UCexample", "pl_id": "PLexample", "pl_title": "Beispiel-Playlist" }],
+  "meta": { "requestedUserId": 123 }
+}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/analytics/channels</code><span class="api-operation__description">Neueste Kanal-Snapshots</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
+  "data": [{ "service": "youtube", "channel_id": "UCexample", "period_start": "2026-11-01", "period_end": "2026-11-28", "views": 1250, "likes": 86, "subscribersGained": 14, "estimatedRevenue": 7.5, "timestamp": "2026-11-28 12:00:00" }],
+  "meta": { "requestedUserId": 123 }
+}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/analytics/videos</code><span class="api-operation__description">Neueste Video-Snapshots</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
+  "data": [{ "service": "youtube", "channel_id": "UCexample", "video_id": "abc123", "period_start": "2026-11-01", "period_end": "2026-11-28", "views": 310, "likes": 24, "averageViewPercentage": 58.4, "timestamp": "2026-11-28 12:00:00" }],
+  "meta": { "requestedUserId": 123 }
+}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/rpg/characters</code><span class="api-operation__description">Charaktere inklusive Inventar</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
+  "data": [{ "id": "char-1", "owner": "123", "hp": 40, "hp_max": 50, "atk": 12, "threat": 3, "inventory": [{ "id": 1, "owner": "123", "char_id": "char-1", "item_name": "potion" }] }],
+  "meta": { "requestedUserId": 123 }
+}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/live/status</code><span class="api-operation__description">Live- und Chatstatus eigener Kanäle</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><pre><code>{
+  "data": [{ "service": "youtube", "channelId": "UCexample", "channelTitle": "Beispielkanal", "live": true, "chatOpen": true, "broadcast": { "id": "stream-1", "title": "Beispielstream", "roomId": "chat-1", "startedAt": "2026-11-28T18:00:00Z" } }],
+  "meta": { "requestedUserId": 123 }
+}</code></pre></div></details><details class="api-operation"><summary><span class="http-method">GET</span><code>/live/chat?after=&lt;cursor&gt;&amp;channelId=&lt;optional&gt;</code><span class="api-operation__description">Neue Chatereignisse seit einem Cursor</span></summary><div class="api-operation__body"><h3>Antwort · 200</h3><p>Ohne <code>after</code> beginnt die Abfrage bei neuen Ereignissen und liefert einen Cursor. Übermittle anschließend <code>meta.nextCursor</code> als <code>after</code>. <code>channelId</code> ist optional und auf eigene Kanäle begrenzt.</p><pre><code>{
+  "data": [{ "id": "event-1", "type": "textMessage", "publishedAt": "2026-11-28T18:02:10.000Z", "service": "youtube", "channelId": "UCexample", "roomId": "chat-1", "author": { "id": "author-1", "handle": "@beispiel", "displayName": "Beispiel", "isOwner": false, "isModerator": false, "isMember": true }, "text": "Hallo Chat!", "details": null }],
+  "meta": { "requestedUserId": 123, "nextCursor": "c_42", "pollAfterMs": 1500, "hasMore": false }
+}</code></pre></div></details>
+  </section>
 </main>
