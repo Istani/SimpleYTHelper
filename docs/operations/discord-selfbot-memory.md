@@ -28,6 +28,19 @@ Die verbleibende Speichernutzung ist strukturell von aktiven Accounts, Guilds, C
 4. Nach Deployment Healthcheck und Full-Sync abwarten.
 5. `selfbot_memory_profile` über mindestens einen vollständigen Sync und einen Reconnect vergleichen. Message- und Member-Zähler müssen nach Abschluss an den oben beschriebenen Grenzen bleiben; Listenerzahlen dürfen bei Reconnects nicht monoton steigen.
 
+## Produktive Verifikation am 2026-12-21
+
+Der Adapter wurde isoliert neu gebaut und neu erstellt; Datenbank und andere Services blieben unangetastet. Der Healthcheck wechselte auf `healthy`, es gab keinen Container-Restart, keine OOM-Markierung und keinen Full-Sync-Fehler.
+
+Messreihe nach dem kontrollierten Reconnect:
+
+- nach rund 2 Minuten: 212,4 MiB laut cgroup, 246.524 kB Prozess-RSS / 186.312 kB Anonymous;
+- erster Runtime-Messpunkt: 176.046.080 Bytes RSS, 0 gecachte Nachrichten und 2 User je Account;
+- nach rund 10 Minuten während des größten laufenden Guild-Syncs: 220,8 MiB laut cgroup; 10.215 Member dieses Guilds transient im Cache, weiterhin 0 Nachrichten und 2 User;
+- nach rund 15 Minuten, weiterhin im selben Full-Sync: 239,3 MiB laut cgroup / 275.095.552 Bytes Runtime-RSS; 10.331 transiente Member, weiterhin 0 Nachrichten, 2 User und konstante 20 Listener je Account.
+
+Damit ist der Full-Sync-Peak sichtbar und die vorherige dauerhafte Message-/User-Retention reproduzierbar beseitigt. Der Member-Peak bleibt absichtlich proportional zur größten gleichzeitig synchronisierten Guild und wird nach erfolgreicher Persistierung gesweept.
+
 ## Rollback
 
 Nur die vier Adapter-Quelldateien auf den vorherigen Commit zurücksetzen, das Selfbot-Image neu bauen und ausschließlich `discord-selfbot-adapter` neu erstellen. Datenbankschema, Credentials und andere Services sind nicht betroffen.
