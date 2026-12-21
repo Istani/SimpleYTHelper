@@ -188,6 +188,12 @@ async function syncGuild(dataRepository, guild, sourceId = null) {
     for (const event of scheduledEvents) await persistScheduledEvent(dataRepository, event, sourceId);
   }
   await dataRepository.recordGuildFullSync({ guildId: guild.id, syncedAt: new Date() });
+
+  // guild.members.fetch() populates an unbounded GuildMemberManager cache. The
+  // full snapshot is durable at this point, so retain only the account's own
+  // member needed by permission resolution and release the bulk snapshot.
+  const selfUserId = guild.client?.user?.id;
+  guild.members?.cache?.sweep?.((member) => !selfUserId || member?.id !== selfUserId);
 }
 
 function syncErrorMessage(error) {
@@ -280,6 +286,7 @@ function isTextBasedChannel(channel) {
 async function catchUpGuildMessages(dataRepository, guild, logger, sourceId = null) {
   for (const channel of guild.channels.cache.values()) {
     if (!isTextBasedChannel(channel) || !channel.messages?.fetch) continue;
+    if (channel.viewable === false) continue;
     try {
       const messages = await channel.messages.fetch({ limit: 100 });
       for (const message of collectionValues(messages).reverse()) await persistInboundMessage(dataRepository, message, sourceId);

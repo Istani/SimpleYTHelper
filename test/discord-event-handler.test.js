@@ -119,6 +119,53 @@ test('syncs cached guilds on the Discord.js clientReady event', async () => {
   assert.ok(repository.calls[5][1].syncedAt instanceof Date);
 });
 
+test('releases fetched guild members after a durable full sync while retaining the self member', async () => {
+  const client = new EventEmitter();
+  client.user = { id: 'self-user' };
+  const memberCache = new Map([
+    ['self-user', { id: 'self-user', user: { id: 'self-user', username: 'Self', bot: false }, roles: { cache: new Map() } }],
+    ['user-1', { id: 'user-1', user: { id: 'user-1', username: 'Sascha', bot: false }, roles: { cache: new Map() } }],
+  ]);
+  memberCache.sweep = (filter) => {
+    let removed = 0;
+    for (const [id, member] of memberCache) if (filter(member, id, memberCache)) { memberCache.delete(id); removed += 1; }
+    return removed;
+  };
+  const cacheBoundGuild = {
+    ...guild,
+    client,
+    members: { cache: memberCache, fetch: async () => memberCache },
+  };
+  client.guilds = { cache: new Map([[cacheBoundGuild.id, cacheBoundGuild]]) };
+  const repository = fakeRepository();
+  attachDiscordEventHandlers({ client, dataRepository: repository, logger: { error: () => {} } });
+
+  client.emit('clientReady');
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.deepEqual([...memberCache.keys()], ['self-user']);
+  assert.equal(repository.calls.find(([type]) => type === 'members')[1].members.length, 2);
+});
+
+test('does not request message catch-up for a channel Discord marks inaccessible', async () => {
+  const client = new EventEmitter();
+  let fetchCount = 0;
+  const channel = {
+    id: 'hidden-channel', guildId: guild.id, name: 'hidden', type: 0, viewable: false,
+    isTextBased: () => true, messages: { fetch: async () => { fetchCount += 1; return new Map(); } },
+  };
+  const hiddenGuild = { ...guild, channels: { cache: new Map([[channel.id, channel]]) } };
+  client.guilds = { cache: new Map([[hiddenGuild.id, hiddenGuild]]) };
+  client.channels = { cache: new Map() };
+  attachDiscordEventHandlers({ client, dataRepository: fakeRepository(), settings: { listenMessages: true }, logger: { error: () => {} } });
+
+  client.emit('clientReady');
+  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(fetchCount, 0);
+});
+
 
 test('syncs cached guilds on the selfbot ready event', async () => {
   const client = new EventEmitter();

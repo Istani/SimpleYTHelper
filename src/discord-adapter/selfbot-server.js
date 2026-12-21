@@ -51,10 +51,26 @@ export async function startDiscordSelfbotServer({ environment = process.env, pri
   const pollIntervalMs = Number.parseInt(environment.DISCORD_BOT_POLL_INTERVAL_MS ?? String(60 * 1000), 10);
   const pollTimer = setInterval(() => accountRuntime.manager.pollAndSyncBots().catch((error) => logger.error('selfbot_poll_sync_failed', { error: error?.message })), pollIntervalMs);
   if (typeof pollTimer.unref === 'function') pollTimer.unref();
+  const memoryLogIntervalMs = Number.parseInt(environment.DISCORD_MEMORY_LOG_INTERVAL_MS ?? String(5 * 60 * 1000), 10);
+  const logMemoryProfile = () => {
+    const memory = process.memoryUsage();
+    logger.info('selfbot_memory_profile', {
+      rssBytes: memory.rss,
+      heapUsedBytes: memory.heapUsed,
+      heapTotalBytes: memory.heapTotal,
+      externalBytes: memory.external,
+      arrayBuffersBytes: memory.arrayBuffers,
+      accounts: accountRuntime.manager.listActiveBotsMemoryDiagnostics?.() ?? [],
+    });
+  };
+  logMemoryProfile();
+  const memoryLogTimer = setInterval(logMemoryProfile, memoryLogIntervalMs);
+  if (typeof memoryLogTimer.unref === 'function') memoryLogTimer.unref();
   return {
     server,
     async shutdown() {
       clearInterval(pollTimer);
+      clearInterval(memoryLogTimer);
       await accountRuntime.shutdown();
       await new Promise((resolve) => server.close(resolve));
       await prisma.$disconnect();

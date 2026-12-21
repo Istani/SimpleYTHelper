@@ -154,6 +154,26 @@ export function createMultiBotManager({ clientFactory, registrationRepository, o
       });
     },
 
+    listActiveBotsMemoryDiagnostics() {
+      return Array.from(activeBots.entries(), ([botId, bot]) => {
+        const client = bot.client;
+        const guilds = Array.from(client?.guilds?.cache?.values?.() ?? []);
+        const channels = Array.from(client?.channels?.cache?.values?.() ?? []);
+        return {
+          bot_id: botId,
+          ready: client && typeof client.isReady === 'function' ? client.isReady() : false,
+          guilds: guilds.length,
+          channels: channels.length,
+          users: client?.users?.cache?.size ?? 0,
+          guildMembers: guilds.reduce((sum, guild) => sum + (guild?.members?.cache?.size ?? 0), 0),
+          messages: channels.reduce((sum, channel) => sum + (channel?.messages?.cache?.size ?? 0), 0),
+          listeners: typeof client?.eventNames === 'function'
+            ? client.eventNames().reduce((sum, eventName) => sum + client.listenerCount(eventName), 0)
+            : 0,
+        };
+      });
+    },
+
     async shutdownAll() {
       for (const botId of Array.from(activeBots.keys())) {
         await stopBot(botId);

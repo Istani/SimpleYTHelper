@@ -108,3 +108,27 @@ test('releases a client lifecycle cleanup before destroying a stopped bot', asyn
 
   assert.deepEqual(lifecycle, ['cleanup', 'destroy']);
 });
+
+test('reports bounded cache and listener counts without exposing tokens', async () => {
+  const { EventEmitter } = await import('node:events');
+  const channel = { messages: { cache: new Map([['message-1', {}]]) } };
+  const guild = { members: { cache: new Map([['member-1', {}]]) } };
+  const client = new EventEmitter();
+  client.user = { id: 'self-user' };
+  client.login = async () => {};
+  client.destroy = async () => {};
+  client.isReady = () => true;
+  client.guilds = { cache: new Map([['guild-1', guild]]) };
+  client.channels = { cache: new Map([['channel-1', channel]]) };
+  client.users = { cache: new Map([['user-1', {}], ['user-2', {}]]) };
+  client.on('messageCreate', () => {});
+  const manager = createMultiBotManager({ clientFactory: () => client });
+  await manager.initializeBots([{ bot_id: 'selfbot-alpha', token: 'never-report-this-token', settings: {} }]);
+
+  const diagnostics = manager.listActiveBotsMemoryDiagnostics();
+  assert.deepEqual(diagnostics, [{
+    bot_id: 'selfbot-alpha', ready: true, guilds: 1, channels: 1, users: 2,
+    guildMembers: 1, messages: 1, listeners: 3,
+  }]);
+  assert.doesNotMatch(JSON.stringify(diagnostics), /never-report-this-token/);
+});
